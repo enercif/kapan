@@ -57,7 +57,6 @@ The image is published to `ghcr.io/enercif/kapan` for `linux/amd64` and `linux/a
 3. Open [http://localhost:3000](http://localhost:3000) and configure your stores.
 
 4. Hit **Login** on a store card, then select the monitor in the header. Kapan loads the bundled extension at every Firefox launch and opens the store in fullscreen, even on a fresh profile. **F11** toggles Firefox fullscreen. The desktop connects automatically inside the dashboard. **Reconnect** reloads the viewer. **Close** leaves the task running.
-   Focus a Firefox field and press **Cmd+V** or **Ctrl+V** to paste local text. During startup, keep the field focused until the clipboard is ready. Clicking or typing cancels a pending paste.
    The X server and VNC only run while a login or redeem is in progress - port 6080 is closed the rest of the time.
 
 ### Running with Docker Compose

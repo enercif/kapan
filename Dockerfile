@@ -31,8 +31,6 @@ COPY apps/extension apps/extension
 COPY --from=builder /app/build build/
 COPY --from=builder /app/drizzle drizzle/
 COPY package.json .
-COPY apps/novnc/paste.js /usr/share/novnc/app/kapan-paste.js
-RUN sed -i '/src="app\/ui.js"/a\    <script type="module" src="app/kapan-paste.js"></script>' /usr/share/novnc/vnc.html
 ENV DISPLAY=:99
 EXPOSE 3000 6080
 ENTRYPOINT ["/usr/bin/tini", "--"]

@@ -39,7 +39,7 @@
 
 {#if src}
 	<iframe
-		title="Interactive Firefox desktop"
+		title="Desktop"
 		{src}
 		class="size-full min-h-0 rounded-lg border-0"
 		referrerpolicy="no-referrer"
@@ -48,6 +48,6 @@
 	<p class="place-self-center" role="status">
 		{failed
 			? 'Desktop unavailable. Check port 6080 and select Reconnect.'
-			: 'Connecting to Firefox…'}
+			: 'Connecting to Desktop…'}
 	</p>
 {/if}

@@ -42,8 +42,8 @@
 					<Dialog.Trigger
 						class={buttonVariants({ variant: 'outline', size: 'icon' })}
 						disabled={!sessionActive}
-						aria-label="Open Firefox desktop"
-						title={sessionActive ? 'Open Firefox desktop' : 'Only available during login or redeem'}
+						aria-label="Open Desktop"
+						title={sessionActive ? 'Open Desktop' : 'Only available during login or redeem'}
 					>
 						<MonitorIcon class="size-[1.2rem]" />
 					</Dialog.Trigger>
@@ -52,7 +52,7 @@
 						class="max-h-[96dvh] max-w-[min(98vw,calc((96dvh_-_4.25rem)*1.6_+_1rem))] grid-cols-1 gap-2 overflow-y-auto p-2"
 					>
 						<div class="flex flex-wrap items-center gap-2 pl-2">
-							<Dialog.Title class="mr-auto">Firefox desktop</Dialog.Title>
+							<Dialog.Title class="mr-auto">Desktop</Dialog.Title>
 							<Dialog.Description class="sr-only"
 								>Closing this view keeps the current task running.</Dialog.Description
 							>
