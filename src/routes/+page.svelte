@@ -23,7 +23,9 @@
 	<title>Kapan - Dashboard</title>
 </svelte:head>
 
-<div class="grid h-full grid-cols-1 grid-rows-2 gap-4">
+<div
+	class="grid h-full grid-cols-1 grid-rows-[fit-content(60%)_minmax(0,1fr)] gap-8 sm:grid-rows-2"
+>
 	<section class="flex min-h-0 flex-col gap-3 overflow-y-auto">
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<h1 class="text-xl font-semibold sm:text-4xl">Dashboard</h1>

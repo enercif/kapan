@@ -30,14 +30,27 @@
 		class:h-dvh={page.url.pathname === '/'}
 		class="flex min-h-dvh w-full flex-col gap-0 bg-sidebar"
 	>
-		<div
-			class="relative flex shrink-0 flex-row items-center justify-between flex-wrap gap-y-2 px-4 py-2 sm:px-6"
-		>
+		<div class="relative flex shrink-0 flex-row items-center justify-between px-3 py-2 sm:px-6">
 			<a class="flex flex-row items-center" href={resolve('/')}>
 				<img src={logo} alt="SvelteKit logo" class="size-10" />
 			</a>
 
-			<div class="flex flex-row items-center gap-4">
+			<div
+				class="flex sm:absolute sm:top-1/2 sm:right-1/2 sm:translate-x-1/2 sm:-translate-y-1/2 sm:gap-4"
+			>
+				{#each navigation as navItem (navItem.href)}
+					<Button
+						href={navItem.href}
+						aria-current={page.url.pathname === navItem.href}
+						variant="ghost"
+						class="text-sidebar-foreground aria-current:text-primary max-sm:h-11"
+					>
+						{navItem.name}
+					</Button>
+				{/each}
+			</div>
+
+			<div class="flex flex-row items-center gap-2 sm:gap-4">
 				<Dialog.Root>
 					<Dialog.Trigger
 						class={buttonVariants({ variant: 'outline', size: 'icon' })}
@@ -85,26 +98,11 @@
 					</Tooltip.Content>
 				</Tooltip.Root>
 			</div>
-
-			<div
-				class="flex w-full gap-2 sm:absolute sm:top-1/2 sm:right-1/2 sm:w-auto sm:translate-x-1/2 sm:-translate-y-1/2 sm:gap-4"
-			>
-				{#each navigation as navItem (navItem.href)}
-					<Button
-						href={navItem.href}
-						aria-current={page.url.pathname === navItem.href}
-						variant="ghost"
-						class="max-sm:flex-1 max-sm:h-11 text-sidebar-foreground aria-current:text-primary"
-					>
-						{navItem.name}
-					</Button>
-				{/each}
-			</div>
 		</div>
 
 		<div
 			class:min-h-0={page.url.pathname === '/'}
-			class="mx-2 mb-2 min-w-0 grow sm:mx-2.5 rounded-l-2xl rounded-r-lg bg-background px-3 py-4 sm:px-4 sm:py-6"
+			class="min-w-0 grow rounded-t-2xl bg-background px-3 py-4 sm:mx-2.5 sm:mb-2 sm:rounded-l-2xl sm:rounded-r-lg sm:px-4 sm:py-6"
 		>
 			{@render children()}
 		</div>

@@ -53,13 +53,13 @@
 	<title>Kapan - Settings</title>
 </svelte:head>
 
-<h1 class="text-4xl font-semibold">Settings</h1>
+<h1 class="text-xl sm:text-4xl font-semibold">Settings</h1>
 
-<section class="mt-6 ml-4 flex max-w-2xl flex-col gap-8">
-	<h2 class="text-2xl font-semibold">Notifications</h2>
+<section class="mt-6 flex sm:ml-4 max-w-2xl flex-col gap-8">
+	<h2 class="text-lg sm:text-2xl font-semibold">Notifications</h2>
 
-	<div class="ml-4 flex flex-col gap-10">
-		<section class="flex flex-col gap-4 border-l pl-4">
+	<div class="flex flex-col gap-10 sm:ml-4">
+		<section class="flex flex-col gap-4 sm:border-l sm:pl-4">
 			<div class="flex flex-row items-center justify-between gap-3">
 				<Label for="ntfy-enabled" class="text-lg font-medium">Ntfy</Label>
 				<Switch
@@ -104,7 +104,7 @@
 			</Button>
 		</section>
 
-		<section class="flex flex-col gap-4 border-l pl-4">
+		<section class="flex flex-col gap-4 sm:border-l sm:pl-4">
 			<div class="flex flex-row items-center justify-between gap-3">
 				<Label for="telegram-enabled" class="text-lg font-medium">Telegram</Label>
 				<Switch id="telegram-enabled" bind:checked={settings.telegram_enabled} />

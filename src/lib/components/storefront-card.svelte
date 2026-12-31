@@ -85,8 +85,8 @@
 </script>
 
 <ContextMenu.Root>
-	<ContextMenu.Trigger class="block w-full max-w-90 shrink-0 snap-start">
-		<Card.Root class="group relative w-full">
+	<ContextMenu.Trigger class="block w-full shrink-0 sm:max-w-90 snap-start">
+		<Card.Root class="group relative w-full max-sm:gap-3 max-sm:pt-3">
 			<Card.Header>
 				<Card.Title class="flex flex-wrap items-center gap-2">
 					{#if store.login}
@@ -104,7 +104,7 @@
 				</Card.Title>
 			</Card.Header>
 
-			<Card.Content class="grid grid-cols-3 gap-3 max-[400px]:[&>div]:col-span-3 gap-y-6 py-2">
+			<Card.Content class="grid grid-cols-3 gap-3 sm:gap-y-6 sm:py-2">
 				<img
 					src={storeLogo}
 					alt="{storeName} logo"
@@ -115,25 +115,26 @@
 				/>
 
 				{#if store.login}
-					<div class="z-10 col-span-2 flex w-full flex-col gap-1.5">
-						<Label for="last-update" class="ml-1.5">Last Update</Label>
+					<div class="z-10 col-span-2 flex w-full flex-col sm:gap-1.5">
+						<Label for="last-update" class="max-sm:text-xs sm:ml-1.5">Last Update</Label>
 						<Input
 							type="text"
 							id="last-update"
+							class="max-sm:h-6 max-sm:border-0 max-sm:bg-transparent! max-sm:p-0 max-sm:text-sm max-sm:opacity-100 max-sm:backdrop-blur-none"
 							value={lastUpdate ? formatDate(lastUpdate.created_at) : 'Never'}
 							disabled
 						/>
 					</div>
 
-					<div class="z-10 flex w-full flex-col gap-1.5">
-						<Label for="last-status" class="ml-1.5">Last Status</Label>
+					<div class="z-10 flex w-full flex-col gap-1.5 max-sm:items-end max-sm:justify-center">
+						<Label for="last-status" class="max-sm:sr-only sm:ml-1.5">Last Status</Label>
 						<Status type={lastUpdate?.status}>
 							{lastUpdate?.status || 'Unknown'}
 						</Status>
 					</div>
 
 					<div class="z-10 col-span-3 flex w-full flex-col gap-1.5">
-						<Label for="cron-input" class="ml-1.5">Cron</Label>
+						<Label for="cron-input" class="max-sm:sr-only sm:ml-1.5">Cron</Label>
 
 						<div class="flex w-full flex-row items-center gap-2">
 							<InputGroup.Root class="grow backdrop-blur-2xl">
@@ -180,14 +181,14 @@
 							{/if}
 						</div>
 
-						<p class={['ml-1.5 text-sm', !cronValid && 'text-red-500']}>
+						<p class={['text-xs sm:ml-1.5 sm:text-sm', !cronValid && 'text-red-500']}>
 							{cronText}
 						</p>
 					</div>
 				{/if}
 			</Card.Content>
 
-			<Card.Footer class="flex flex-wrap gap-2">
+			<Card.Footer class="flex flex-wrap gap-2 max-sm:py-2">
 				{#if store.login}
 					<Button
 						class="z-10 grow max-sm:h-11"
