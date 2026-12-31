@@ -97,6 +97,20 @@ Open [http://localhost:3000](http://localhost:3000) and log in to your stores as
 
 Available tags: `latest`, `main`, version tags such as `1.2.3` / `1.2`, and `sha-<commit>`.
 
+### Reverse proxy and custom domain
+
+By default the desktop dialog loads noVNC from the dashboard's own hostname and protocol on port 6080. Behind an HTTPS proxy that port usually has no TLS, and browsers block plain HTTP inside an HTTPS page.
+
+Create a second proxy host, e.g. `kapan-vnc.example.com`, that forwards to port 6080 with WebSockets enabled. Then set its address and recreate the container:
+
+```env
+ORIGIN=https://kapan.example.com
+PUBLIC_NOVNC_URL=https://kapan-vnc.example.com
+```
+
+The Compose file only publishes 6080 on `127.0.0.1`. If the proxy runs elsewhere, put it on the same Docker network or adjust the binding.
+noVNC has no password and controls your signed-in browser, so do not expose this host to the internet without authentication.
+
 ### Running the Firefox integration from this checkout
 
 Run `docker compose up -d --build` with the included Compose file. Keep the existing data volume.

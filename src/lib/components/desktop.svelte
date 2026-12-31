@@ -1,13 +1,23 @@
 <script lang="ts">
+	import { env } from '$env/dynamic/public';
 	import { onMount } from 'svelte';
 
 	let src = $state('');
 	let failed = $state(false);
 
 	onMount(() => {
-		const url = new URL('/vnc.html', window.location.origin);
-		url.port = '6080';
-		url.search = 'autoconnect=1&resize=scale&reconnect=1&reconnect_delay=1500&compression=4';
+		const url = new URL(env.PUBLIC_NOVNC_URL || '/', window.location.origin);
+		if (!env.PUBLIC_NOVNC_URL) url.port = '6080';
+		if (url.pathname.endsWith('/')) url.pathname += 'vnc.html';
+		// Keep existing parameters, e.g. `path` when noVNC is proxied below a subpath.
+		for (const [key, value] of Object.entries({
+			autoconnect: '1',
+			resize: 'scale',
+			reconnect: '1',
+			reconnect_delay: '1500',
+			compression: '4'
+		}))
+			url.searchParams.set(key, value);
 		const controller = new AbortController();
 		const { signal } = controller;
 		let timer: ReturnType<typeof setTimeout>;
@@ -47,7 +57,7 @@
 {:else}
 	<p class="place-self-center" role="status">
 		{failed
-			? 'Desktop unavailable. Check port 6080 and select Reconnect.'
+			? 'Desktop unavailable. Check port 6080 or PUBLIC_NOVNC_URL and select Reconnect.'
 			: 'Connecting to Desktop…'}
 	</p>
 {/if}
