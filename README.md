@@ -95,7 +95,13 @@ docker compose pull && docker compose up -d
 
 Open [http://localhost:3000](http://localhost:3000) and log in to your stores as above.
 
-Available tags: `latest`, `main`, version tags such as `1.2.3` / `1.2`, and `sha-<commit>`.
+Available tags:
+
+- `latest`: newest stable release
+- `1.2.3` / `1.2`: a fixed version, or the newest patch of a minor version
+- `1.2.3-beta.1`: pre-release
+- `main`: current state of the `main` branch
+- `sha-<commit>`: a specific build
 
 ### Reverse proxy and custom domain
 
@@ -144,6 +150,18 @@ Docker Compose:
 
 ```bash
 docker compose pull && docker compose up -d
+```
+
+### Releasing
+
+Creating a GitHub release also creates the tag, which builds and publishes the Docker image:
+
+```bash
+# Stable, also updates `latest`
+gh release create v1.2.3 --target main --generate-notes
+
+# Pre-release, leaves `latest` untouched
+gh release create v1.2.3-beta.1 --target dev --prerelease --generate-notes
 ```
 
 ### Development
