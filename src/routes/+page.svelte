@@ -5,7 +5,6 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
 	import * as Empty from '$lib/components/ui/empty/index.js';
-	import { ScrollArea } from '$lib/components/ui/scroll-area/index.js';
 	import * as Tabs from '$lib/components/ui/tabs/index.js';
 	import { STORE_NAMES } from '$lib/const/maps';
 	import { AVAILABLE_STORES } from '$lib/const/store-ids';
@@ -24,22 +23,22 @@
 	<title>Kapan - Dashboard</title>
 </svelte:head>
 
-<div class="flex size-full flex-col">
-	<h1 class="text-4xl font-semibold">Dashboard</h1>
-
-	<div class="grid grow gap-2 py-8">
-		{#if stores.length > 0}
-			<div class="flex flex-col items-start gap-4">
+<div class="grid h-full grid-cols-1 grid-rows-2 gap-4">
+	<section class="flex min-h-0 flex-col gap-3 overflow-y-auto">
+		<div class="flex flex-wrap items-center justify-between gap-2">
+			<h1 class="text-xl font-semibold sm:text-4xl">Dashboard</h1>
+			{#if stores.length > 0}
 				{@render storeDropdown()}
-
-				<div class="flex w-full flex-row items-start gap-10">
-					{#each stores as store}
-						<StorefrontCard {store} />
-					{/each}
-				</div>
+			{/if}
+		</div>
+		{#if stores.length > 0}
+			<div class="flex min-h-0 flex-1 snap-x items-start gap-4 overflow-auto p-1 lg:gap-8">
+				{#each stores as store (store.id)}
+					<StorefrontCard {store} />
+				{/each}
 			</div>
 		{:else}
-			<Empty.Root>
+			<Empty.Root class="p-2">
 				<Empty.Header>
 					<Empty.Media variant="icon">
 						<StoreIcon />
@@ -54,25 +53,20 @@
 				</Empty.Content>
 			</Empty.Root>
 		{/if}
+	</section>
+	<Tabs.Root value="history" class="min-h-0 min-w-0">
+		<Tabs.List class="max-sm:h-11 max-sm:w-full">
+			<Tabs.Trigger value="history">History</Tabs.Trigger>
+			<Tabs.Trigger value="notifications">Notifications</Tabs.Trigger>
+		</Tabs.List>
 
-		<Tabs.Root value="history">
-			<Tabs.List>
-				<Tabs.Trigger value="history">History</Tabs.Trigger>
-				<Tabs.Trigger value="notifications">Notifications</Tabs.Trigger>
-			</Tabs.List>
-
-			<Tabs.Content value="history">
-				<ScrollArea class="h-120">
-					<HistoryTable />
-				</ScrollArea>
-			</Tabs.Content>
-			<Tabs.Content value="notifications">
-				<ScrollArea class="h-120">
-					<NotificationsTable />
-				</ScrollArea>
-			</Tabs.Content>
-		</Tabs.Root>
-	</div>
+		<Tabs.Content class="min-h-0 min-w-0" value="history">
+			<HistoryTable />
+		</Tabs.Content>
+		<Tabs.Content class="min-h-0 min-w-0" value="notifications">
+			<NotificationsTable />
+		</Tabs.Content>
+	</Tabs.Root>
 </div>
 
 {#snippet storeDropdown()}
@@ -84,7 +78,7 @@
 		</DropdownMenu.Trigger>
 		<DropdownMenu.Content>
 			<DropdownMenu.Group>
-				{#each availableToAdd as storeId}
+				{#each availableToAdd as storeId (storeId)}
 					<DropdownMenu.Item onclick={() => insertStore({ id: storeId })}>
 						{STORE_NAMES[storeId]}
 					</DropdownMenu.Item>

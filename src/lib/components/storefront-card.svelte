@@ -85,10 +85,10 @@
 </script>
 
 <ContextMenu.Root>
-	<ContextMenu.Trigger>
-		<Card.Root class="group relative w-90">
+	<ContextMenu.Trigger class="block w-full max-w-90 shrink-0 snap-start">
+		<Card.Root class="group relative w-full">
 			<Card.Header>
-				<Card.Title class="flex flex-row items-center gap-2">
+				<Card.Title class="flex flex-wrap items-center gap-2">
 					{#if store.login}
 						<Switch
 							aria-label="Schedule {storeName}"
@@ -104,7 +104,7 @@
 				</Card.Title>
 			</Card.Header>
 
-			<Card.Content class="grid grid-cols-3 gap-3 gap-y-6 py-2">
+			<Card.Content class="grid grid-cols-3 gap-3 max-[400px]:[&>div]:col-span-3 gap-y-6 py-2">
 				<img
 					src={storeLogo}
 					alt="{storeName} logo"
@@ -187,9 +187,13 @@
 				{/if}
 			</Card.Content>
 
-			<Card.Footer class="flex flex-row gap-2">
+			<Card.Footer class="flex flex-wrap gap-2">
 				{#if store.login}
-					<Button class="z-10 grow" disabled={store.logging || store.redeeming} onclick={redeem}>
+					<Button
+						class="z-10 grow max-sm:h-11"
+						disabled={store.logging || store.redeeming}
+						onclick={redeem}
+					>
 						{#if store.redeeming}
 							<Spinner />
 							Redeeming...
@@ -200,7 +204,7 @@
 				{/if}
 				<Button
 					variant={store.login ? 'outline' : 'default'}
-					class="z-10 grow"
+					class="z-10 grow max-sm:h-11"
 					onclick={login}
 					disabled={store.logging || store.redeeming}
 				>

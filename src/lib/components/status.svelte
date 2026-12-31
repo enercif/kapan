@@ -19,6 +19,6 @@
 	}
 </script>
 
-<div class="rounded-lg border {getStatusColor(type)} px-3 py-1 backdrop-blur-2xl">
+<div class="inline-flex w-fit rounded-md border {getStatusColor(type)} px-1.5 py-0.5 text-xs font-medium">
 	{@render children()}
 </div>

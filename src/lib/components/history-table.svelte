@@ -30,33 +30,46 @@
 <Table.Root>
 	<Table.Header>
 		<Table.Row>
-			<Table.Head>Date</Table.Head>
-			<Table.Head>Store</Table.Head>
-			<Table.Head>Header</Table.Head>
+			<Table.Head class="w-px">Status</Table.Head>
+			<Table.Head class="w-px">Date</Table.Head>
+			<Table.Head class="w-px">Store</Table.Head>
+			<Table.Head class="w-1/5 min-w-36">Header</Table.Head>
 			<Table.Head>Body</Table.Head>
-			<Table.Head>Status</Table.Head>
-			<Table.Cell class="w-0" />
+			<Table.Head
+				class="sticky right-0 z-10 w-0 bg-background text-center shadow-[-1px_0_var(--border)]"
+				>Actions</Table.Head
+			>
 		</Table.Row>
 	</Table.Header>
 	<Table.Body>
-		{#each (await selectDashboard()).history as row}
-			<Table.Row>
-				<Table.Cell class="font-medium">{formatDate(row.created_at)}</Table.Cell>
-				<Table.Cell>{row.store}</Table.Cell>
-				<Table.Cell>{row.header}</Table.Cell>
-				<Table.Cell>{row.body}</Table.Cell>
+		{#each (await selectDashboard()).history as row (row.id)}
+			{@const date = new Date(row.created_at)}
+			<Table.Row class="group cursor-pointer" onclick={() => handleRowClick(row)}>
 				<Table.Cell>
-					<div class="w-fit">
-						<Status type={row.status}>
-							{row.status}
-						</Status>
-					</div>
+					<Status type={row.status}>{row.status}</Status>
 				</Table.Cell>
-				<Table.Cell>
+				<Table.Cell class="text-xs tabular-nums sm:text-sm">
+					{date.toLocaleDateString()}
+					<span class="block text-muted-foreground sm:inline">{date.toLocaleTimeString()}</span>
+				</Table.Cell>
+				<Table.Cell>{row.store}</Table.Cell>
+				<Table.Cell class="max-w-64 whitespace-normal [overflow-wrap:anywhere]"
+					>{row.header}</Table.Cell
+				>
+				<Table.Cell class="min-w-60 whitespace-normal [overflow-wrap:anywhere]"
+					>{row.body}</Table.Cell
+				>
+				<Table.Cell
+					class="sticky right-0 bg-background text-center shadow-[-1px_0_var(--border)] group-hover:bg-muted"
+				>
 					<Tooltip.Root>
 						<Tooltip.Trigger
-							class={buttonVariants({ variant: 'outline', size: 'icon' })}
-							onclick={() => handleRowClick(row)}
+							aria-label={`Show logs for ${row.store} — ${formatDate(row.created_at)}`}
+							class={buttonVariants({ variant: 'outline', size: 'icon', class: 'max-sm:size-11' })}
+							onclick={(event) => {
+								event.stopPropagation();
+								handleRowClick(row);
+							}}
 						>
 							<FileIcon />
 						</Tooltip.Trigger>
@@ -71,7 +84,9 @@
 </Table.Root>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="w-2xl">
+	<Dialog.Content
+		class="max-h-[90dvh] grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-2xl"
+	>
 		<Dialog.Header>
 			<Dialog.Title>Log details</Dialog.Title>
 			{#if selectedHistoryEntry}
@@ -81,7 +96,7 @@
 			{/if}
 		</Dialog.Header>
 
-		<div class="flex max-h-100 flex-col gap-4 overflow-y-auto py-1 mb-5">
+		<div class="flex min-h-0 flex-col gap-4 overflow-y-auto py-1 [overflow-wrap:anywhere]">
 			{#if selectedHistoryEntry}
 				{#if selectedHistoryEntry.log.type === 'login'}
 					{#if selectedHistoryEntry.log.error}
@@ -101,7 +116,7 @@
 						<p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
 							Found links
 						</p>
-						{#each selectedHistoryEntry.log.foundLinks as link}
+						{#each selectedHistoryEntry.log.foundLinks as link, i (i)}
 							<a
 								href={link}
 								target="_blank"
@@ -118,9 +133,9 @@
 							<p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
 								Processed games
 							</p>
-							{#each selectedHistoryEntry.log.processedGames as item}
+							{#each selectedHistoryEntry.log.processedGames as item (item)}
 								<div
-									class="flex items-center justify-between gap-2 rounded-md bg-secondary px-3 py-2 text-sm"
+									class="flex flex-wrap items-center justify-between gap-2 rounded-md bg-secondary px-3 py-2 text-sm"
 								>
 									<span class="truncate">{item.title}</span>
 									{#if item.status === 'redeemed'}
