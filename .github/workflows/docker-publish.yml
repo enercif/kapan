@@ -12,7 +12,30 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 26
+
+      - name: Install dependencies
+        run: npm install -g pnpm@11 && pnpm install --frozen-lockfile
+
+      - name: Check types
+        run: pnpm check
+
+      - name: Run tests
+        run: pnpm test
+
   build:
+    needs: [test]
     strategy:
       fail-fast: false
       matrix:
