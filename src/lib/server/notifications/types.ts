@@ -11,10 +11,4 @@ export interface NotificationPayload {
 	url?: string;
 }
 
-export interface NotificationResult {
-	provider: string;
-	success: boolean;
-	error?: string;
-}
-
 export type ProviderConfig = NtfyConfig | TelegramConfig;

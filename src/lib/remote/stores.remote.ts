@@ -1,14 +1,13 @@
 import { command } from '$app/server';
-import { EPIC_STORE_ID, STEAM_STORE_ID } from '$lib/const/store-ids';
-import { storeInsertSchema } from '$lib/schemas/store.schema';
+import { login, redeem } from '$lib/server/store-flow';
+import { storeId, storeInsertSchema } from '$lib/schemas/store.schema';
 import * as stores from '$lib/server/stores';
 import z from 'zod';
 
-const storeId = z.enum([STEAM_STORE_ID, EPIC_STORE_ID]);
-
 export const insertStore = command(storeInsertSchema, stores.insertStore);
 
-export const loginStore = command(storeId, stores.loginStore);
+export const loginStore = command(storeId, login);
+export const redeemStore = command(storeId, (id) => redeem(id, true));
 
 export const updateCronStore = command(
 	z.object({ id: storeId, cron: z.string() }),
@@ -18,16 +17,6 @@ export const updateCronStore = command(
 export const toggleStore = command(
 	z.object({ id: storeId, active: z.boolean() }),
 	stores.toggleStore
-);
-
-export const setLoggingStore = command(
-	z.object({ id: storeId, logging: z.boolean() }),
-	stores.setLoggingStore
-);
-
-export const setReddeemingStore = command(
-	z.object({ id: storeId, redeeming: z.boolean() }),
-	stores.setReddeemingStore
 );
 
 export const deleteStore = command(storeId, stores.deleteStore);

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+	<meta charset="utf-8" />
+	<style>
+		body {
+			width: 340px;
+			margin: 18px;
+			font: 18px/1.5 system-ui;
+			overflow-wrap: anywhere;
+		}
+		h1 {
+			font-size: 23px;
+		}
+		button {
+			width: 100%;
+			min-height: 80px;
+			background: #174393;
+			color: white;
+			border: 0;
+			border-radius: 12px;
+			font: bold 21px system-ui;
+			padding: 12px;
+		}
+		button:focus {
+			outline: 4px solid #e28900;
+			outline-offset: 3px;
+		}
+		p {
+			white-space: pre-line;
+		}
+	</style>
+	<h1>Kapan</h1>
+	<button hidden></button>
+	<button id="other" hidden style="margin-top: 12px; background: #354357"></button>
+	<label hidden style="cursor: pointer">
+		<input
+			type="checkbox"
+			autocomplete="off"
+			style="width: 32px; height: 32px; vertical-align: middle"
+		/>
+		„I accept“ für diesen Durchlauf automatisch bestätigen. Ich stimme der sofortigen Bereitstellung
+		zu und verliere mit ihrem Beginn mein 14-tägiges Widerrufsrecht.
+	</label>
+	<p role="status">Suche nach Spielen …</p>
+	<div></div>
+	<script src="popup.js"></script>
+</html>

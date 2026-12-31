@@ -2,6 +2,9 @@ import type { StoreID } from '$lib/types/store-id.type';
 import type { StoreInsert } from '$lib/types/store.types';
 import { eq } from 'drizzle-orm';
 import { existsSync, rmSync } from 'fs';
+import { resolve } from 'node:path';
+import { PROFILES_DIR } from '$lib/const/profile';
+import { acquire } from './browser/lock';
 import { stopCron, upsertCron } from './cron';
 import { db } from './db';
 import { storeTable } from './db/schema';
@@ -15,7 +18,12 @@ export async function insertStore(storeInsert: StoreInsert) {
 }
 
 export async function loginStore(id: StoreID) {
-	await db.update(storeTable).set({ login: true }).where(eq(storeTable.id, id));
+	const [store] = await db
+		.update(storeTable)
+		.set({ login: true })
+		.where(eq(storeTable.id, id))
+		.returning();
+	if (store?.active) upsertCron(id, store.cron);
 	notifyLive();
 }
 
@@ -25,7 +33,7 @@ export async function updateCronStore({ id, cron }: { id: StoreID; cron: string 
 		.set({ cron })
 		.where(eq(storeTable.id, id))
 		.returning();
-	if (store.active) {
+	if (store.active && store.login) {
 		upsertCron(store.id, cron);
 	}
 	notifyLive();
@@ -38,7 +46,7 @@ export async function toggleStore({ id, active }: { id: StoreID; active: boolean
 		.where(eq(storeTable.id, id))
 		.returning();
 
-	if (store.active) {
+	if (store.active && store.login) {
 		upsertCron(store.id, store.cron);
 	} else {
 		stopCron(store.id);
@@ -52,7 +60,7 @@ export async function setLoggingStore({ id, logging }: { id: StoreID; logging: b
 	notifyLive();
 }
 
-export async function setReddeemingStore({ id, redeeming }: { id: StoreID; redeeming: boolean }) {
+export async function setRedeemingStore({ id, redeeming }: { id: StoreID; redeeming: boolean }) {
 	await db.update(storeTable).set({ redeeming }).where(eq(storeTable.id, id));
 	notifyLive();
 }
@@ -60,8 +68,14 @@ export async function setReddeemingStore({ id, redeeming }: { id: StoreID; redee
 export async function deleteStore(id: StoreID) {
 	await db.delete(storeTable).where(eq(storeTable.id, id));
 	stopCron(id);
-	if (existsSync(`.data/${id}`)) {
-		rmSync(`.data/${id}`, { recursive: true, force: true });
+	const release = await acquire();
+	try {
+		for (const name of [id, 'firefox-' + id]) {
+			const path = resolve(PROFILES_DIR, name);
+			if (existsSync(path)) rmSync(path, { recursive: true, force: true });
+		}
+	} finally {
+		release();
 	}
 	notifyLive();
 }

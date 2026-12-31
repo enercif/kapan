@@ -11,7 +11,7 @@
 
 **kapan** is a self-hosted web app that hunts for free games so you don't have to. It checks Steam and Epic Games for limited-time 100% discount offers and automatically redeems them to your account. All on a configurable schedule, running silently in the background via Docker.
 
-- 'Headless' browser automation handles the actual redeeming
+- Firefox ESR runs the Kapan extension on a virtual desktop with Openbox
 - Cron-based scheduling per store
 - Push notifications via multiple providers when games are claimed
 - Full history log of every redemption attempt
@@ -46,7 +46,7 @@ The image is published to `ghcr.io/enercif/kapan` for `linux/amd64` and `linux/a
 
    ```bash
    docker run -d --name kapan --restart unless-stopped \
-     -p 3000:3000 -p 6080:6080 \
+     -p 3000:3000 -p 127.0.0.1:6080:6080 \
      -e ENCRYPTION_KEY=<your-key> \
      -e ORIGIN=http://localhost:3000 \
      -e TZ=<your-zimezone> \
@@ -56,7 +56,7 @@ The image is published to `ghcr.io/enercif/kapan` for `linux/amd64` and `linux/a
 
 3. Open [http://localhost:3000](http://localhost:3000) and configure your stores.
 
-4. Hit **Login** on a store card, then open the noVNC button in the header to complete the login.
+4. Hit **Login** on a store card, then select the monitor in the header. Kapan loads the bundled extension at every Firefox launch and opens the store in fullscreen, even on a fresh profile. **F11** toggles Firefox fullscreen. The desktop connects automatically inside the dashboard. **Reconnect** reloads the viewer. **Close** leaves the task running.
    The X server and VNC only run while a login or redeem is in progress - port 6080 is closed the rest of the time.
 
 ### Running with Docker Compose
@@ -77,7 +77,7 @@ services:
     restart: unless-stopped
     ports:
       - '3000:3000'
-      - '6080:6080'
+      - '127.0.0.1:6080:6080'
     env_file:
       - .env
     volumes:
@@ -96,6 +96,24 @@ docker compose pull && docker compose up -d
 Open [http://localhost:3000](http://localhost:3000) and log in to your stores as above.
 
 Available tags: `latest`, `main`, version tags such as `1.2.3` / `1.2`, and `sha-<commit>`.
+
+### Running the Firefox integration from this checkout
+
+Run `docker compose up -d --build` with the included Compose file. Keep the existing data volume.
+Add a store, select **Login** and complete any sign-in or verification in noVNC.
+**Check Login** reopens the store without deleting your session. **Redeem Now** runs once even if scheduling is off.
+The switch on each card controls that store's cron schedule. Times follow the container's `TZ`.
+
+Each job starts Firefox ESR on Xvfb with Openbox and loads the bundled extension through a private Unix socket.
+The socket is removed after installation. The extension sends its report to a one-time loopback address.
+Steam and Epic use separate persistent profiles under `.data/firefox-steam` and `.data/firefox-epic`.
+The jobs share one desktop and run one at a time. A second request for the same busy store is ignored.
+Login sessions last up to five minutes and redemption runs up to thirty minutes.
+Use noVNC for verification prompts. Keep both services on trusted networks, as noVNC has no password.
+
+Automatic Epic runs include the extension's default acceptance of immediate delivery and loss of the withdrawal right.
+Only start a run or enable scheduling if you agree to these terms. Steam skips DLC when its base game is missing.
+Check the history for failures or unconfirmed claims.
 
 ### Updating
 
@@ -116,8 +134,13 @@ docker compose pull && docker compose up -d
 
 ### Development
 
+Use Node.js 26 and pnpm 11 to match the Docker build. The local dashboard needs a writable SQLite directory. Use Docker Compose for the full Firefox desktop.
+
 ```bash
+mkdir -p .data
 pnpm install
+pnpm check
+pnpm test
 pnpm dev
 ```
 
@@ -125,7 +148,7 @@ pnpm dev
 
 The following features are planned before the `v1.0` release:
 
-- [ ] **Better Login Flow**: replace the current noVNC setup with an in-app dialog that streams the browser session, enabling interactive login without exposing a VNC port
+- [x] **Desktop connection** — Access Firefox directly in the dashboard dialog during login and redemption. The embedded noVNC viewer connects through port 6080.
 - [ ] **More stores**: expand beyond Steam and Epic Games (e.g. GOG, Prime Gaming)
 - [ ] **More notification providers**: add support for additional push notification services beyond ntfy and Telegram
 - [ ] **Multiple profiles per store**: manage and redeem games across several accounts for the same store

@@ -1,38 +1,43 @@
-import { spawn, type ChildProcess } from 'child_process';
-import { existsSync, rmSync } from 'fs';
-import { setTimeout as sleep } from 'timers/promises';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { once } from 'node:events';
+import { existsSync } from 'node:fs';
+import { setTimeout as sleep } from 'node:timers/promises';
 
-const DISPLAY_NUM = 99;
-const X_SOCKET = `/tmp/.X11-unix/X${DISPLAY_NUM}`;
-const VNC_PORT = 6080;
-
-let procs: ChildProcess[] = [];
-
-export async function startDisplay(): Promise<void> {
-	if (procs.length) return;
-
-	rmSync(`/tmp/.X${DISPLAY_NUM}-lock`, { force: true });
-
-	const run = (cmd: string, args: string[]) => {
-		const proc = spawn(cmd, args, { stdio: 'ignore' });
-		proc.on('error', (err) => console.error(`${cmd} failed:`, err.message));
-		procs.push(proc);
-		return proc;
-	};
-
-	run('Xvfb', [`:${DISPLAY_NUM}`, '-screen', '0', '1920x1080x24']);
-
-	for (let i = 0; i < 50 && !existsSync(X_SOCKET); i++) await sleep(100);
-	if (!existsSync(X_SOCKET)) {
-		stopDisplay();
-		throw new Error(`Xvfb did not come up on :${DISPLAY_NUM}`);
-	}
-
-	run('x11vnc', ['-display', `:${DISPLAY_NUM}`, '-forever', '-nopw', '-quiet']);
-	run('websockify', ['--web', '/usr/share/novnc', String(VNC_PORT), 'localhost:5900']);
+const procs: ChildProcess[] = [];
+async function launch(cmd: string, args: string[]) {
+	const child = spawn(cmd, args, {
+		stdio: 'ignore',
+		env: { HOME: process.env.HOME, PATH: process.env.PATH, DISPLAY: ':99' }
+	});
+	await once(child, 'spawn');
+	procs.push(child);
 }
-
-export function stopDisplay(): void {
-	for (const proc of procs) proc.kill();
-	procs = [];
+export async function startDisplay() {
+	await launch('Xvfb', [':99', '-screen', '0', '1440x900x24', '-nolisten', 'tcp']);
+	for (let i = 0; i < 60 && !existsSync('/tmp/.X11-unix/X99'); i++) await sleep(100);
+	if (!existsSync('/tmp/.X11-unix/X99')) throw new Error('Xvfb failed to start');
+	await launch('openbox', ['--sm-disable']);
+	await launch('x11vnc', ['-display', ':99', '-localhost', '-forever', '-nopw', '-quiet']);
+	await launch('websockify', ['--web', '/usr/share/novnc', '6080', '127.0.0.1:5900']);
+	await sleep(400);
+	if (procs.some((p) => p.exitCode !== null || p.signalCode))
+		throw new Error('Virtual desktop failed to start');
+}
+export async function stopDisplay() {
+	await Promise.all(
+		procs
+			.splice(0)
+			.reverse()
+			.map(async (child) => {
+				if (child.exitCode !== null || child.signalCode) return;
+				const exited = once(child, 'exit');
+				child.kill();
+				const timer = setTimeout(() => child.kill('SIGKILL'), 3000);
+				try {
+					await exited;
+				} finally {
+					clearTimeout(timer);
+				}
+			})
+	);
 }

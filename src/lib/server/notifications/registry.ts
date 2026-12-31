@@ -17,14 +17,6 @@ export class NotificationRegistry {
 		return this;
 	}
 
-	isRegistered(providerId: string): boolean {
-		return this.providers.has(providerId);
-	}
-
-	toggle(config: ProviderConfig): this {
-		return this.isRegistered(config.type) ? this.unregister(config.type) : this.register(config);
-	}
-
 	async notify(payload: NotificationPayload) {
 		if (this.providers.size <= 0) return [];
 		await Promise.all([...this.providers.values()].map((p) => p.send(payload)));

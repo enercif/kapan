@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     ports:
       - '3000:3000'
-      - '6080:6080'
+      - '127.0.0.1:6080:6080'
     env_file:
       - .env
     volumes:

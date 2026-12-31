@@ -10,10 +10,16 @@
 	import { Spinner } from '$lib/components/ui/spinner/index.js';
 	import { Switch } from '$lib/components/ui/switch/index.js';
 	import * as Tooltip from '$lib/components/ui/tooltip/index.js';
-	import { STORE_LOGOS, STORE_NAMES, loginFn, redeemFn } from '$lib/const/maps';
+	import { STORE_LOGOS, STORE_NAMES } from '$lib/const/maps';
 	import { CRON_REGEX } from '$lib/const/regex';
 	import { selectDashboard } from '$lib/remote/dashboard.remote';
-	import { deleteStore, toggleStore, updateCronStore } from '$lib/remote/stores.remote';
+	import {
+		deleteStore,
+		loginStore,
+		redeemStore,
+		toggleStore,
+		updateCronStore
+	} from '$lib/remote/stores.remote';
 	import type { StoreSelect } from '$lib/types/store.types';
 	import { formatDate } from '$lib/utils';
 	import { CircleCheckIcon, CircleXIcon, InfoIcon, TrashIcon } from '@lucide/svelte';
@@ -57,7 +63,7 @@
 	}
 
 	async function login() {
-		await loginFn[store.id]();
+		await loginStore(store.id);
 	}
 
 	function saveCron() {
@@ -67,7 +73,7 @@
 	}
 
 	async function redeem() {
-		await redeemFn[store.id](true);
+		await redeemStore(store.id);
 	}
 
 	function onDelete() {
@@ -79,12 +85,17 @@
 </script>
 
 <ContextMenu.Root>
-	<ContextMenu.Trigger>
-		<Card.Root class="group relative w-90">
+	<ContextMenu.Trigger class="block w-full max-w-90 shrink-0 snap-start">
+		<Card.Root class="group relative w-full">
 			<Card.Header>
-				<Card.Title class="flex flex-row items-center gap-2">
+				<Card.Title class="flex flex-wrap items-center gap-2">
 					{#if store.login}
-						<Switch class="cursor-pointer" checked={active} onCheckedChange={onActiveChange} />
+						<Switch
+							aria-label="Schedule {storeName}"
+							class="cursor-pointer"
+							checked={active}
+							onCheckedChange={onActiveChange}
+						/>
 					{/if}
 					{storeName}
 					<Badge variant={store.login ? 'default' : 'destructive'} class="z-10 ml-auto">
@@ -93,7 +104,7 @@
 				</Card.Title>
 			</Card.Header>
 
-			<Card.Content class="grid grid-cols-3 gap-3 gap-y-6 py-2">
+			<Card.Content class="grid grid-cols-3 gap-3 max-[400px]:[&>div]:col-span-3 gap-y-6 py-2">
 				<img
 					src={storeLogo}
 					alt="{storeName} logo"
@@ -169,16 +180,20 @@
 							{/if}
 						</div>
 
-						<p class="ml-1.5 text-sm" class:text-red-500={!cronValid}>
+						<p class={['ml-1.5 text-sm', !cronValid && 'text-red-500']}>
 							{cronText}
 						</p>
 					</div>
 				{/if}
 			</Card.Content>
 
-			<Card.Footer class="flex flex-row gap-2">
+			<Card.Footer class="flex flex-wrap gap-2">
 				{#if store.login}
-					<Button class="z-10 grow" disabled={!active || store.redeeming} onclick={redeem}>
+					<Button
+						class="z-10 grow max-sm:h-11"
+						disabled={store.logging || store.redeeming}
+						onclick={redeem}
+					>
 						{#if store.redeeming}
 							<Spinner />
 							Redeeming...
@@ -186,16 +201,20 @@
 							Redeem Now
 						{/if}
 					</Button>
-				{:else}
-					<Button class="z-10 grow" onclick={login} disabled={store.logging}>
-						{#if store.logging}
-							<Spinner />
-							Logging in...
-						{:else}
-							Login
-						{/if}
-					</Button>
 				{/if}
+				<Button
+					variant={store.login ? 'outline' : 'default'}
+					class="z-10 grow max-sm:h-11"
+					onclick={login}
+					disabled={store.logging || store.redeeming}
+				>
+					{#if store.logging}
+						<Spinner />
+						Logging in...
+					{:else}
+						{store.login ? 'Check Login' : 'Login'}
+					{/if}
+				</Button>
 			</Card.Footer>
 		</Card.Root>
 	</ContextMenu.Trigger>
@@ -210,7 +229,7 @@
 <Dialog.Root bind:open>
 	<Dialog.Content class="max-w-md">
 		<Dialog.Header>
-			<Dialog.Title>Are you sure absolutely sure?</Dialog.Title>
+			<Dialog.Title>Are you sure?</Dialog.Title>
 			<Dialog.Description>
 				This action will delete your current profile for {storeName}. You will have to login again
 				if you want to use this store.
