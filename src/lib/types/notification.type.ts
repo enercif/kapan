@@ -1,18 +1,10 @@
 import type { Status } from './status.type';
 
-type NotificationBase = {
+export type NotificationInsert = {
 	title: string;
 	message: string;
 	level: string;
 	created_at: string;
 	provider: string;
-};
-
-export type Notification = NotificationBase & {
-	id: number;
-	status: string;
-};
-
-export type NotificationInsert = NotificationBase & {
 	status: Status;
 };

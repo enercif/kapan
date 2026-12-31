@@ -141,6 +141,12 @@
 										>
 											Free to Play
 										</span>
+									{:else if item.status === 'base_game_missing'}
+										<span
+											class="shrink-0 rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground"
+										>
+											Base Game Missing
+										</span>
 									{:else}
 										<span
 											class="shrink-0 rounded-md border px-2 py-0.5 text-xs font-medium text-muted-foreground"

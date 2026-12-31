@@ -1,0 +1,28 @@
+{
+	"manifest_version": 2,
+	"name": "Kapan Free Games",
+	"version": "0.2.0",
+	"description": "Kostenlose Spiele bei Epic und Steam finden und einlösen.",
+	"browser_specific_settings": { "gecko": { "id": "free-games@kapan.local" } },
+	"browser_action": { "default_title": "Kapan", "default_popup": "popup.html" },
+	"commands": { "_execute_browser_action": { "suggested_key": { "default": "Alt+Shift+K" } } },
+	"background": { "scripts": ["badge.js"] },
+	"content_scripts": [
+		{
+			"matches": [
+				"https://store.steampowered.com/search/*",
+				"https://store.steampowered.com/app/*"
+			],
+			"js": ["steam.js"]
+		},
+		{
+			"matches": ["https://store.epicgames.com/browse*", "https://store.epicgames.com/*/browse*"],
+			"js": ["offers.js"]
+		},
+		{
+			"matches": ["https://store.epicgames.com/*", "https://www.epicgames.com/store/purchase*"],
+			"all_frames": true,
+			"js": ["redeem.js"]
+		}
+	]
+}
